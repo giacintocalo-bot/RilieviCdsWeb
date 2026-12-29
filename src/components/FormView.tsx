@@ -112,17 +112,11 @@ export const FormView: React.FC<FormViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const buildFotoStatusFeedback = (labelAzione: string, totalCount: number) => {
-    const remaining = Math.max(0, 4 - totalCount);
-    return {
-      titolo: `${labelAzione} (${totalCount} foto salvate)`,
-      dettaglio:
-        remaining > 0
-          ? `Ne ${remaining === 1 ? 'manca ancora 1' : `mancano ancora ${remaining}`} per raggiungere il minimo di 4.`
-          : 'Minimo di 4 foto raggiunto. Puoi aggiungerne altre se necessario.',
-      completo: remaining === 0,
-    };
-  };
+  const buildFotoStatusFeedback = (labelAzione: string, totalCount: number) => ({
+    titolo: `${labelAzione} (${totalCount} foto salvate)`,
+    dettaglio: 'Originale conservato in memoria privata; copia compressa pronta per il PDF.',
+    completo: true,
+  });
 
   const handleCameraCapture = async (dataUrl: string) => {
     const nextOrder = foto.length + 1;
@@ -223,13 +217,6 @@ export const FormView: React.FC<FormViewProps> = ({
       }
       if (!form.articolo.trim()) {
         setFeedback({ tipo: 'err', testo: 'Inserisci l’articolo violato prima di completare.' });
-        return null;
-      }
-      if (foto.length < 4) {
-        setFeedback({
-          tipo: 'err',
-          testo: `Per completare l’accertamento servono almeno 4 foto (attuali: ${foto.length}). Puoi comunque salvare come Bozza.`,
-        });
         return null;
       }
     }
@@ -622,63 +609,26 @@ export const FormView: React.FC<FormViewProps> = ({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-lg font-extrabold text-[#0B1320]">
-              Fotografie del rilievo ({foto.length} / min. 4)
+              Fotografie del rilievo ({foto.length})
             </h2>
             <p className="text-sm text-[#334155]">
-              Originali conservati in memoria privata; copie compresse generate automaticamente per il PDF.
+              Nessun limite obbligatorio: puoi allegare solo le foto che ti servono. Originali salvati in memoria privata; copie compresse per il PDF.
             </p>
           </div>
           <span
-            className={`inline-flex items-center gap-1.5 self-start rounded-lg px-3 py-1.5 text-sm font-extrabold tabular-nums ${
-              foto.length >= 4
+            className={`inline-flex items-center gap-1.5 self-start rounded-lg px-3 py-1.5 text-sm font-extrabold tabular-nums whitespace-nowrap shrink-0 ${
+              foto.length > 0
                 ? 'bg-[#E7F5EE] text-[#0F6D3F]'
-                : 'bg-[#FEF3DC] text-[#8A4B00]'
+                : 'bg-[#E8F0FB] text-[#0A3D82]'
             }`}
           >
-            {foto.length >= 4 ? (
-              <CheckCircle2 className="h-4 w-4" />
-            ) : (
-              <AlertTriangle className="h-4 w-4" />
-            )}
-            {foto.length >= 4
-              ? 'Minimo raggiunto'
-              : 4 - foto.length === 1
-                ? 'Manca 1 foto'
-                : `Mancano ${4 - foto.length} foto`}
+            {foto.length > 0 && <CheckCircle2 className="h-4 w-4 shrink-0" />}
+            {foto.length === 0
+              ? 'Nessuna foto'
+              : foto.length === 1
+                ? '1 foto allegata'
+                : `${foto.length} foto allegate`}
           </span>
-        </div>
-
-        {/* Barra di avanzamento delle 4 foto minime */}
-        <div className="rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:p-3.5 space-y-2">
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-            {[1, 2, 3, 4].map((slot) => {
-              const done = foto.length >= slot;
-              return (
-                <div
-                  key={slot}
-                  className={`flex min-h-[48px] min-w-0 flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 rounded-lg border-2 px-1 py-1 text-xs sm:text-sm font-extrabold tabular-nums transition-colors ${
-                    done
-                      ? 'border-[#0F6D3F] bg-[#E7F5EE] text-[#0F6D3F]'
-                      : 'border-dashed border-[#94A3B8] bg-white text-[#64748B]'
-                  }`}
-                >
-                  {done && <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />}
-                  <span className="whitespace-nowrap">Foto {slot}</span>
-                </div>
-              );
-            })}
-          </div>
-          <p
-            className={`text-sm font-bold tabular-nums ${
-              foto.length >= 4 ? 'text-[#0F6D3F]' : 'text-[#8A4B00]'
-            }`}
-          >
-            {foto.length >= 4
-              ? `Minimo obbligatorio completato (${foto.length} foto acquisite). Puoi aggiungerne altre.`
-              : `Rimanenti per il minimo: ${4 - foto.length} ${
-                  4 - foto.length === 1 ? 'foto' : 'foto'
-                } su 4 (${foto.length} già acquisite).`}
-          </p>
         </div>
 
         {/* Feedback immediato acquisizione foto dentro la sezione */}
@@ -741,8 +691,7 @@ export const FormView: React.FC<FormViewProps> = ({
 
         {foto.length === 0 ? (
           <div className="rounded-xl border-2 border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-8 text-center text-sm font-medium text-[#475569]">
-            Nessuna foto ancora allegata. Scatta almeno 4 foto (panoramica, posizione veicolo,
-            segnaletica e dettaglio targa).
+            Nessuna foto ancora allegata. Puoi scattare dalla fotocamera o scegliere immagini dalla galleria (facoltativo).
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -838,7 +787,7 @@ export const FormView: React.FC<FormViewProps> = ({
         gps={form.gps}
         codiceProgressivo={form.codiceProgressivo}
         fotoCount={foto.length}
-        minFoto={4}
+        minFoto={0}
         lastPhotoPreview={
           foto.length > 0
             ? foto[foto.length - 1].pdfCompressedDataUrl || foto[foto.length - 1].originalDataUrl

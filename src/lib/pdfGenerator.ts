@@ -206,9 +206,11 @@ export async function generateAccertamentoPdf(
   y += 3;
   drawSectionTitle('4. Documentazione fotografica');
   const minNote =
-    foto.length >= 4
-      ? `${foto.length} fotografie allegate (riportate in griglia 2×2 nelle pagine successive).`
-      : `${foto.length} fotografie allegate (attenzione: minimo consigliato 4 foto per accertamento completo).`;
+    foto.length === 0
+      ? 'Nessuna fotografia allegata.'
+      : foto.length === 1
+        ? '1 fotografia allegata (riportata nella pagina successiva).'
+        : `${foto.length} fotografie allegate (riportate in griglia 2×2 nelle pagine successive).`;
   drawFieldFull('Riepilogo allegati fotografici', minNote);
 
   // Spazio firma in fondo alla pagina 1

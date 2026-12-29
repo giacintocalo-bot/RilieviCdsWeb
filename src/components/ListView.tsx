@@ -226,7 +226,7 @@ export const ListView: React.FC<ListViewProps> = ({
             Nessun accertamento in archivio
           </h2>
           <p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-[#334155]">
-            Crea il primo verbale di accertamento con GPS automatico, almeno 4 foto e report PDF A4
+            Crea il primo verbale di accertamento con GPS automatico, foto e report PDF A4
             pronto per Email o WhatsApp. Tutto resta salvato nella memoria privata del dispositivo.
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -320,10 +320,10 @@ export const ListView: React.FC<ListViewProps> = ({
                     <span aria-hidden="true">·</span>
                     <span
                       className={`tabular-nums font-bold ${
-                        nFoto >= 4 ? 'text-[#0F6D3F]' : 'text-[#8A4B00]'
+                        nFoto > 0 ? 'text-[#0F6D3F]' : 'text-[#475569]'
                       }`}
                     >
-                      {nFoto} foto {nFoto < 4 ? '(min. 4)' : ''}
+                      {nFoto} foto
                     </span>
                   </div>
 

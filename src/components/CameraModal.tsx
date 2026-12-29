@@ -20,7 +20,7 @@ export const CameraModal: React.FC<CameraModalProps> = ({
   gps,
   codiceProgressivo,
   fotoCount,
-  minFoto = 4,
+  minFoto = 0,
   lastPhotoPreview,
   onCapture,
   onFallbackFile,
@@ -109,8 +109,9 @@ export const CameraModal: React.FC<CameraModalProps> = ({
 
   if (!open) return null;
 
-  const remaining = Math.max(0, minFoto - fotoCount);
-  const reachedMin = remaining === 0;
+  const hasMin = minFoto > 0;
+  const remaining = hasMin ? Math.max(0, minFoto - fotoCount) : 0;
+  const reachedMin = !hasMin ? fotoCount > 0 : remaining === 0;
 
   const handleShutter = async () => {
     const video = videoRef.current;
@@ -162,11 +163,12 @@ export const CameraModal: React.FC<CameraModalProps> = ({
       await onCapture(dataUrl);
       setCaptureBanner({
         title: `Foto ${nextCount} acquisita`,
-        detail:
-          nextRemaining > 0
+        detail: !hasMin
+          ? 'Puoi scattarne altre o toccare Fine.'
+          : nextRemaining > 0
             ? `Ne ${nextRemaining === 1 ? 'manca ancora 1' : `mancano ancora ${nextRemaining}`} per il minimo di ${minFoto}.`
             : `Minimo di ${minFoto} foto raggiunto. Puoi scattarne altre o toccare Fine.`,
-        complete: nextRemaining === 0,
+        complete: !hasMin || nextRemaining === 0,
       });
 
       if (feedbackTimerRef.current) {
@@ -208,28 +210,38 @@ export const CameraModal: React.FC<CameraModalProps> = ({
           </button>
         </div>
 
-        {/* Barra stato foto minime */}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <div className="flex min-w-[96px] flex-1 gap-1.5" aria-hidden="true">
-            {Array.from({ length: minFoto }).map((_, idx) => (
-              <span
-                key={idx}
-                className={`h-2.5 flex-1 rounded-full transition-colors ${
-                  idx < fotoCount ? 'bg-[#22C55E]' : 'bg-white/25'
-                }`}
-              />
-            ))}
+        {/* Barra stato foto */}
+        {hasMin ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+            <div className="flex min-w-[96px] flex-1 gap-1.5" aria-hidden="true">
+              {Array.from({ length: minFoto }).map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`h-2.5 flex-1 rounded-full transition-colors ${
+                    idx < fotoCount ? 'bg-[#22C55E]' : 'bg-white/25'
+                  }`}
+                />
+              ))}
+            </div>
+            <div
+              className={`shrink-0 text-xs font-extrabold tabular-nums ${
+                reachedMin ? 'text-[#86EFAC]' : 'text-[#FCD34D]'
+              }`}
+            >
+              {reachedMin
+                ? `${fotoCount}/${minFoto} · Minimo raggiunto`
+                : `${fotoCount}/${minFoto} · ${remaining === 1 ? 'Manca 1 foto' : `Mancano ${remaining} foto`}`}
+            </div>
           </div>
-          <div
-            className={`shrink-0 text-xs font-extrabold tabular-nums ${
-              reachedMin ? 'text-[#86EFAC]' : 'text-[#FCD34D]'
-            }`}
-          >
-            {reachedMin
-              ? `${fotoCount}/${minFoto} · Minimo raggiunto`
-              : `${fotoCount}/${minFoto} · ${remaining === 1 ? 'Manca 1 foto' : `Mancano ${remaining} foto`}`}
+        ) : (
+          <div className="text-xs font-extrabold text-[#86EFAC] tabular-nums">
+            {fotoCount === 0
+              ? 'Nessuna foto ancora acquisita'
+              : fotoCount === 1
+                ? '1 foto acquisita'
+                : `${fotoCount} foto acquisite`}
           </div>
-        </div>
+        )}
       </div>
 
       {/* Anteprima camera */}
@@ -238,11 +250,13 @@ export const CameraModal: React.FC<CameraModalProps> = ({
           <div className="mx-4 max-w-md rounded-2xl bg-white p-6 text-center text-[#0B1320]">
             <p className="text-base font-semibold leading-relaxed">{error}</p>
             <p className="mt-2 text-sm font-bold text-[#0A3D82] tabular-nums">
-              {reachedMin
-                ? `Foto attuali: ${fotoCount} (minimo di ${minFoto} raggiunto).`
-                : `Foto attuali: ${fotoCount}/${minFoto} · Ne ${
-                    remaining === 1 ? 'manca ancora 1' : `mancano ancora ${remaining}`
-                  }.`}
+              {!hasMin
+                ? `Foto attuali: ${fotoCount}`
+                : reachedMin
+                  ? `Foto attuali: ${fotoCount} (minimo di ${minFoto} raggiunto).`
+                  : `Foto attuali: ${fotoCount}/${minFoto} · Ne ${
+                      remaining === 1 ? 'manca ancora 1' : `mancano ancora ${remaining}`
+                    }.`}
             </p>
             <input
               ref={fileInputRef}
