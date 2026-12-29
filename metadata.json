@@ -1,0 +1,11 @@
+{
+  "name": "Rilievo CdS",
+  "description": "Gestione su strada degli accertamenti alle violazioni del Codice della Strada italiano: foto geotaggate, GPS, report PDF A4 e archivio locale offline, con progetto Android Kotlin/Compose completo.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
